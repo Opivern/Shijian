@@ -1,14 +1,11 @@
-# ui_pyside2/dialogs/advanced_search_dialog.py
-"""
-高级搜索对话框：多条件组合，年份区间由 config 控制
-使用 PySide2 代替 PySide6
-"""
+"""Advanced search dialog shared by PySide2 and PySide6 builds."""
 
 from __future__ import annotations
 
 from typing import Optional
 
-from PySide2.QtWidgets import (
+import config
+from ui.qt_compat import (
     QDialog,
     QFormLayout,
     QHBoxLayout,
@@ -19,23 +16,19 @@ from PySide2.QtWidgets import (
     QVBoxLayout,
 )
 
-import config
-
-# 从 config 中读取年份边界
 YEAR_MIN, YEAR_MAX = config.YEAR_MIN, config.YEAR_MAX
 
 
 class AdvancedSearchDialog(QDialog):
-    """组合条件输入对话框"""
+    """Combined-condition search dialog."""
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.setWindowTitle("高级搜索")
         self.setModal(True)
 
-        form_layout = QFormLayout()
+        form = QFormLayout()
 
-        # — 年份区间 —
         self.year_from = QSpinBox()
         self.year_from.setRange(YEAR_MIN, YEAR_MAX)
         self.year_from.setSpecialValueText("不限")
@@ -48,53 +41,44 @@ class AdvancedSearchDialog(QDialog):
 
         year_layout = QHBoxLayout()
         year_layout.addWidget(self.year_from)
-        year_layout.addWidget(QLabel(" — "))
+        year_layout.addWidget(QLabel(" - "))
         year_layout.addWidget(self.year_to)
-        form_layout.addRow("公元区间：", year_layout)
+        form.addRow("公元区间：", year_layout)
 
-        # — 干支关键字 —
         self.ganzhi = QLineEdit()
-        form_layout.addRow("干支：", self.ganzhi)
-
-        # — 文本条件 —
         self.period = QLineEdit()
         self.regime = QLineEdit()
         self.emperor_title = QLineEdit()
         self.emperor_name = QLineEdit()
         self.reign_title = QLineEdit()
 
-        form_layout.addRow("时期：", self.period)
-        form_layout.addRow("政权：", self.regime)
-        form_layout.addRow("帝号：", self.emperor_title)
-        form_layout.addRow("帝名：", self.emperor_name)
-        form_layout.addRow("年号：", self.reign_title)
+        form.addRow("干支：", self.ganzhi)
+        form.addRow("时期：", self.period)
+        form.addRow("政权：", self.regime)
+        form.addRow("帝号：", self.emperor_title)
+        form.addRow("帝名：", self.emperor_name)
+        form.addRow("年号：", self.reign_title)
 
-        # — 按钮 —
-        btn_layout = QHBoxLayout()
+        button_layout = QHBoxLayout()
         ok_btn = QPushButton("搜索")
         ok_btn.clicked.connect(self.accept)
         cancel_btn = QPushButton("取消")
         cancel_btn.clicked.connect(self.reject)
-        btn_layout.addStretch(1)
-        btn_layout.addWidget(ok_btn)
-        btn_layout.addWidget(cancel_btn)
+        button_layout.addStretch(1)
+        button_layout.addWidget(ok_btn)
+        button_layout.addWidget(cancel_btn)
 
-        # 主布局
-        main_layout = QVBoxLayout(self)
-        main_layout.addLayout(form_layout)
-        main_layout.addLayout(btn_layout)
+        root = QVBoxLayout(self)
+        root.addLayout(form)
+        root.addLayout(button_layout)
 
     def get_params(self) -> dict:
-        """
-        获取用户输入的参数，spinBox 如为最小值则视为 None
-        """
-
         def spin_val(spin: QSpinBox) -> Optional[int]:
             return None if spin.value() == spin.minimum() else spin.value()
 
         def text_or_none(edit: QLineEdit) -> Optional[str]:
-            t = edit.text().strip()
-            return t or None
+            text = edit.text().strip()
+            return text or None
 
         return {
             "year_from": spin_val(self.year_from),

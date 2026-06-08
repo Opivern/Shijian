@@ -29,25 +29,47 @@
 
 ## 技术实现
 
-**环境要求**：
-- Python 3.10
-- PySide6 GUI框架
-- Nuitka打包工具
+项目使用共享 `ui` 包维护界面代码，通过 `build_targets.py` 中的少量目标配置区分 Windows 7 与 Windows 10/11：
 
-### 打包说明
-```bash
-nuitka --standalone --msvc=latest --output-dir=dist --enable-plugin=pyside6 --include-qt-plugins=platforms,imageformats,styles --windows-console-mode=disable --windows-icon-from-ico=resources/logo.ico app.py
+| 目标 | Python | Qt 后端 | 依赖文件 | 打包产物 |
+|---|---:|---|---|---|
+| `win7` | 3.8 | PySide2 | `requirements/win7.txt` | `ShijianWin7` |
+| `win10` | 3.12 | PySide6 | `requirements/win10.txt` | `ShijianWin10` |
+
+公共依赖维护在 `requirements/base.txt`，构建依赖维护在 `requirements/build.txt`。界面、对话框和控件只在 `ui/` 下维护一份，Qt5/Qt6 API 差异由 `ui/qt_compat.py` 处理。
+
+### 本地运行
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements/win10.txt
+python pyinstaller/entry_win10.py
 ```
 
-**环境要求**：
-- Python 3.8-32
-- PySide2 GUI框架
-- Nuitka打包工具
+如需验证 Windows 7 兼容目标，在 Python 3.8 环境中安装 `requirements/win7.txt` 后运行：
+
+```powershell
+python pyinstaller/entry_win7.py
+```
 
 ### 打包说明
-```bash
-nuitka --standalone --msvc=latest --output-dir=dist --enable-plugin=pyside2 --include-qt-plugins=platforms,imageformats,styles --windows-console-mode=disable --windows-icon-from-ico=resources/logo.ico app.py
+
+```powershell
+pip install -r requirements/win10.txt -r requirements/build.txt
+$env:SHIJIAN_BUILD_TARGET = "win10"
+pyinstaller -y pyinstaller/app.spec
 ```
+
+Windows 7 目标只需切换配置：
+
+```powershell
+pip install -r requirements/win7.txt -r requirements/build.txt
+$env:SHIJIAN_BUILD_TARGET = "win7"
+pyinstaller -y pyinstaller/app.spec
+```
+
+GitHub Actions 会在 tag `v*.*.*` 或手动触发时，通过同一个矩阵流程构建并发布两个 zip 产物。
 
 ## 快速下载
 [https://xmy521.lanzouy.com/b0j0jtqsh 密码:9jyo](https://xmy521.lanzouy.com/b0j0jtqsh)

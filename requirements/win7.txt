@@ -1,0 +1,2 @@
+-r base.txt
+PySide2>=5.15,<5.16

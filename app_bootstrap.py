@@ -8,13 +8,15 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import sys
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Optional
 
 import requests
 
 import config
+from build_targets import get_target
 
 
 def _sha256_file(path: Path) -> str:
@@ -45,23 +47,13 @@ def _download_db(db_path: Path, url: str, expected_sha256: Optional[str] = None)
     tmp.replace(db_path)
 
 
-def run_app(ui_backend: Literal["pyside2", "pyside6"]) -> None:
-    """
-    启动应用：根据 ui_backend 选择 PySide2 / PySide6。
-    仅作为入口脚本的调度函数被调用。
-    """
-    if ui_backend == "pyside6":
-        # —— PySide6 路径（Win10/11）——
-        from PySide6.QtWidgets import QApplication
-        from PySide6.QtGui import QIcon
-        from ui_pyside6.main_window import MainWindow
-        is_py6 = True
-    else:
-        # —— PySide2 路径（Win7）——
-        from PySide2.QtWidgets import QApplication
-        from PySide2.QtGui import QIcon
-        from ui_pyside2.main_window import MainWindow
-        is_py6 = False
+def run_app_for_target(target_key: str) -> None:
+    """Start the application for a configured Windows build target."""
+    target = get_target(target_key)
+    os.environ["SHIJIAN_QT_BACKEND"] = target.qt_backend
+
+    from ui.main_window import MainWindow
+    from ui.qt_compat import QApplication, QIcon, exec_app
 
     # —— 确保数据库就绪（支持可选 SHA256 校验）——
     db_path = Path(config.DB_PATH)
@@ -90,12 +82,15 @@ def run_app(ui_backend: Literal["pyside2", "pyside6"]) -> None:
         app.setStyleSheet(qss_path.read_text(encoding="utf-8"))
 
     # —— 主窗口 ——
-    win = MainWindow(db_path=str(db_path))
+    win = MainWindow(db_path=str(db_path), window_title=target.window_title)
     win.resize(1000, 650)
     win.show()
 
     # —— 事件循环 ——
-    if is_py6:
-        sys.exit(app.exec())
-    else:
-        sys.exit(app.exec_())
+    sys.exit(exec_app(app))
+
+
+def run_app(ui_backend: str) -> None:
+    """Backward-compatible entry point for old PySide-specific launchers."""
+    target_key = "win7" if ui_backend == "pyside2" else "win10"
+    run_app_for_target(target_key)
