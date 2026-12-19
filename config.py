@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).parent
 DB_PATH: Path = BASE_DIR / "resources" / "History_Chronology.db"
 
 # 远程数据库下载地址
-REMOTE_DB_URL: str = "https://github.com/Hellohistory/OpenPrepTools/raw/master/history_chronology/resources/History_Chronology.db"
+REMOTE_DB_URL: str = "https://raw.githubusercontent.com/Opivern/Shijian/master/resources/History_Chronology.db"
 
 # 支持的年份上下限
 YEAR_MIN: int = -840

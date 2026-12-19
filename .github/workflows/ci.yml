@@ -1,0 +1,26 @@
+name: 代码检查
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: 语法编译检查
+        run: python -m compileall -q core ui pyinstaller app_bootstrap.py build_targets.py config.py
+      - name: 校验构建目标配置
+        run: |
+          python -c "from build_targets import TARGETS; assert set(TARGETS) == {'win7', 'win10'}; print(list(TARGETS))"

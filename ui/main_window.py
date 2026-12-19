@@ -37,8 +37,8 @@ from ui.qt_compat import (
 from ui.widgets.copyable_table_widget import CopyableTableWidget
 
 YEAR_MIN, YEAR_MAX = config.YEAR_MIN, config.YEAR_MAX
-GITHUB_URL = "https://github.com/Hellohistory/OpenPrepTools"
-GITEE_URL = "https://gitee.com/Hellohistory/OpenPrepTools"
+GITHUB_URL = "https://github.com/Opivern/Shijian"
+INDEX_URL = "https://github.com/Opivern/Index"
 
 
 class MainWindow(QMainWindow):
@@ -100,7 +100,7 @@ class MainWindow(QMainWindow):
             "关于",
             f"<p><b>作者：</b>Hellohistory</p><p><b>版本号：</b>v2.0</p>"
             f"<p><b>GitHub：</b><a href='{GITHUB_URL}'>{GITHUB_URL}</a></p>"
-            f"<p><b>Gitee：</b><a href='{GITEE_URL}'>{GITEE_URL}</a></p>",
+            f"<p><b>项目索引：</b><a href='{INDEX_URL}'>{INDEX_URL}</a></p>",
         )
 
     def _show_thanks(self) -> None:

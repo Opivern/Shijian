@@ -78,6 +78,10 @@ GitHub Actions 会在 tag `v*.*.*` 或手动触发时，通过同一个矩阵流
 
 特别鸣谢 **耕田四哥** 提供的基础文本资料，使本项目得以实现。
 
+---
+
+本项目为 [Opivern](https://github.com/Opivern) 开源作品之一，返回 [Opivern 项目索引](https://github.com/Opivern/Index)。
+
 **数据下载**：
 [【天翼云盘】中华甲子历史年表-升级版](https://cloud.189.cn/t/EJZZzquuiuAj)  
 (访问码: c98g)
